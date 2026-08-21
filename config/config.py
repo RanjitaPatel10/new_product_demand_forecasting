@@ -2,13 +2,15 @@ from dataclasses import dataclass, asdict
 
 @dataclass(frozen=True)
 class PipelineConfig:
-    catalog: str = "main"
-    source_schema: str = "commerce"
-    feature_schema: str = "cold_start_ml"
-    model_schema: str = "cold_start_ml"
+    catalog: str = "databricks_simulated_retail_customer_data"
+    source_schema: str = "v01"
+    tgt_catalog: str = "ai_projects_catalog"
+    tgt_schema: str = "new_product_demand_forecasting"
+    feature_schema: str = "new_product_demand_forecasting"
+    model_schema: str = "new_product_demand_forecasting"
     customers_table: str = "customers"
     sales_table: str = "sales"
-    sales_order_table: str = "sales_order"
+    sales_order_table: str = "sales_orders"
     source_mode: str = "sales_order"  # sales_order | sales | union
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     top_k: int = 5
@@ -31,9 +33,9 @@ class PipelineConfig:
     @property
     def sales_order_fqn(self): return f"{self.catalog}.{self.source_schema}.{self.sales_order_table}"
     @property
-    def output_prefix(self): return f"{self.catalog}.{self.feature_schema}"
+    def output_prefix(self): return f"{self.tgt_catalog}.{self.feature_schema}"
     @property
-    def model_fqn(self): return f"{self.catalog}.{self.model_schema}.{self.registered_model_name}"
+    def model_fqn(self): return f"{self.tgt_catalog}.{self.model_schema}.{self.registered_model_name}"
     @property
     def evaluation_table(self): return f"{self.output_prefix}.model_evaluation_results"
     @property

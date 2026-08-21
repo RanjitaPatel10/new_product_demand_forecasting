@@ -11,7 +11,7 @@ from feature_engineering.observability import traced
 
 @traced(*FEATURE_COLUMNS)
 def create_and_save_features(spark,cfg):
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {cfg.catalog}.{cfg.feature_schema}")
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {cfg.tgt_catalog}.{cfg.feature_schema}")
     if cfg.source_mode=="sales_order": fact=order_lines_from_sales_order(spark,cfg)
     elif cfg.source_mode=="sales": fact=order_lines_from_sales(spark,cfg)
     elif cfg.source_mode=="union": fact=order_lines_from_sales_order(spark,cfg).unionByName(order_lines_from_sales(spark,cfg),allowMissingColumns=True).dropDuplicates(["order_id","product_id","unit_price","quantity"])
