@@ -5,11 +5,14 @@ from feature_engineering.observability import traced
 def add_embeddings(df,cfg,text_col="product_name"):
  @F.pandas_udf(T.ArrayType(T.FloatType()))
  def enc(s):
+  import os
+  import tempfile
+  cache_dir = tempfile.mkdtemp()
+  os.environ['TRANSFORMERS_CACHE']=cache_dir
+  os.environ['HF_HOME']=cache_dir
+  os.environ['SENTENCE_TRANSFORMERS_HOME']=cache_dir
   from sentence_transformers import SentenceTransformer
   import pandas as pd
-  import os
-  os.environ['TRANSFORMERS_CACHE']='/tmp/transformers_cache'
-  os.environ['HF_HOME']='/tmp/hf_home'
   m=SentenceTransformer(cfg.embedding_model)
   return pd.Series([x.astype("float32").tolist() for x in m.encode(s.fillna("").tolist(),normalize_embeddings=True)])
  return df.withColumn("product_embedding",enc(text_col))
